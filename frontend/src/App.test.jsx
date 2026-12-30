@@ -164,3 +164,40 @@ test('block overflow then export corrected letter', () => {
   click('Export PDF')
   expect(download.mock.contexts[0].download).toBe('Cover Letter - Acme - Design-Dev.pdf')
 })
+
+test.each(['{','{"profiles":[{}]}'])('preserve corrupt drafts %s', raw => {
+  localStorage.setItem('cover-letter-builder:v1', raw)
+  render(<App />)
+  expect(screen.getByRole('alert').textContent).toContain('save')
+  profile()
+  expect(localStorage.getItem('cover-letter-builder:v1')).toBe(raw)
+})
+
+test('warn about storage failure', () => {
+  vi.spyOn(Storage.prototype,'setItem').mockImplementation(() => { throw Error('quota') })
+  render(<App />)
+  expect(screen.getByRole('alert').textContent).toContain('save')
+})
+
+test('renderer startup failure is recoverable', () => {
+  builder()
+  fillLetter()
+  vi.stubGlobal('Worker', class { constructor() { throw Error() } })
+  click('Preview')
+  expect(screen.getByRole('alert').textContent).toContain('renderer')
+  expect(screen.getByText('Preview').disabled).toBe(false)
+})
+
+test('cancel export on edit', () => {
+  builder()
+  fillLetter()
+  const terminate = vi.fn()
+  vi.stubGlobal('Worker', class {
+    postMessage() {}
+    terminate = terminate
+  })
+  click('Export PDF')
+  change('Company name', 'New')
+  expect(terminate).toHaveBeenCalled()
+  expect(screen.getByText('Preview').disabled).toBe(false)
+})
