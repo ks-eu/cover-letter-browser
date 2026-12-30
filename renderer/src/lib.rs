@@ -29,12 +29,16 @@ static FONTS: LazyLock<FontStore> = LazyLock::new(|| {
 #[derive(serde::Deserialize)]
 struct Letter {
     paragraphs: [String; 7],
+    links: Vec<String>,
 }
 
 pub fn generate_pdf(input: &[u8]) -> Result<Vec<u8>, String> {
     let letter: Letter = serde_json::from_slice(input).map_err(|_| "Invalid letter.")?;
     if letter.paragraphs.iter().any(|s| s.trim().is_empty()) {
         return Err("Complete the letter first.".into());
+    }
+    for url in letter.links {
+        check_link(&url)?;
     }
     let world = LetterWorld {
         data: Bytes::new(input.to_vec()),
@@ -94,4 +98,13 @@ impl World for LetterWorld {
     fn today(&self, _: Option<Duration>) -> Option<Datetime> {
         None
     }
+}
+fn check_link(link: &str) -> Result<(), &'static str> {
+    let uri = link
+        .parse::<http::Uri>()
+        .map_err(|_| "invalid web address")?;
+    if !matches!(uri.scheme_str(), Some("http" | "https")) || uri.host().is_none_or(str::is_empty) {
+        return Err("expected an absolute HTTP or HTTPS link");
+    }
+    Ok(())
 }

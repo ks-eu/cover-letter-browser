@@ -6,3 +6,5 @@
   paragraph.split("\n").join(linebreak())
   parbreak()
 }
+#show link: underline
+#letter.links.map(url => link(url, url.replace(regex("^https?://(www[.])?"), ""))).join([ | ])
