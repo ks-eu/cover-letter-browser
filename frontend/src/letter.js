@@ -1,4 +1,12 @@
-export function compose({ company, role, first, second, third, size = "11", profile }) {
+export function compose({
+  company,
+  role,
+  first,
+  second,
+  third,
+  size = '11',
+  profile,
+}) {
   const { background, closing, name, github, linkedin, portfolio } = profile
   const employer = company.trim()
   return {

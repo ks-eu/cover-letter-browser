@@ -72,9 +72,17 @@ export default function Preview({ letter, application, update }) {
   return (
     <section className="preview">
       <h2>PDF preview</h2>
-      <label>Font size
-        <select value={letter.size ?? "11"} onChange={e => update({...letter, size:e.target.value})}>
-          {Array.from({length:21}, (_,i) => 8+i/2).map(size => <option key={size} value={size}>{size} pt</option>)}
+      <label>
+        Font size
+        <select
+          value={letter.size ?? '11'}
+          onChange={(e) => update({ ...letter, size: e.target.value })}
+        >
+          {Array.from({ length: 21 }, (_, i) => 8 + i / 2).map((size) => (
+            <option key={size} value={size}>
+              {size} pt
+            </option>
+          ))}
         </select>
       </label>
       <button disabled={pending} onClick={() => run(false)}>

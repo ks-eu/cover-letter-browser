@@ -273,7 +273,13 @@ test('remember the font size per letter and send it to the renderer', () => {
   reload()
   expect(field('Font size').value).toBe('12.5')
   const postMessage = vi.fn()
-  vi.stubGlobal('Worker', class { postMessage = postMessage; terminate() {} })
+  vi.stubGlobal(
+    'Worker',
+    class {
+      postMessage = postMessage
+      terminate() {}
+    },
+  )
   click('Preview')
   expect(JSON.parse(postMessage.mock.calls[0][0]).size).toBe(12.5)
   click('New letter')
