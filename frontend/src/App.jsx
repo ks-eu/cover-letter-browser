@@ -15,7 +15,7 @@ function load() {
       typeof item.id === 'string' &&
       Object.values(item).every((v) => typeof v === 'string')
     const profile = (p) =>
-      strings(p) && p.label && p.name && p.background && p.closing
+      strings(p) && p.label && ['name', 'background', 'closing'].every(k => typeof p[k] === 'string')
     if (
       ['Profiles', 'Cover Letter Builder'].includes(data.page) &&
       Array.isArray(data.profiles) &&
