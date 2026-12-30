@@ -104,3 +104,16 @@ test('profile snapshots are independent', () => {
   expect(field('Letter background').value).toBe('Local edit')
   expect(field('Profile').selectedOptions[0].text).toContain('Engineering')
 })
+
+test('manage the letter history', () => {
+  builder()
+  fillLetter()
+  click('New letter')
+  expect(field('Company name').value).toBe('')
+  click('Acme — Engineer')
+  expect(field('Paragraph 2').value).toBe('Example 2')
+  click('Delete letter')
+  click('Confirm deletion')
+  expect(screen.queryByText('Acme — Engineer')).toBeNull()
+  expect(field('Company name').value).toBe('')
+})
