@@ -47,3 +47,16 @@ fn links() {
     assert!(urls.contains("https://example.org"));
     assert!(renderer::generate_pdf(&input(&["javascript:alert(1)"])).is_err());
 }
+
+#[test]
+fn page_limit() {
+    let mut data: serde_json::Value = serde_json::from_slice(&input(&[])).unwrap();
+    data["paragraphs"][2] = serde_json::Value::String("Lots of words. ".repeat(800));
+    let pdf = renderer::generate_pdf(&serde_json::to_vec(&data).unwrap()).unwrap();
+    let info = inspect(&pdf, "pdfinfo", &["-"]);
+    assert!(
+        info.lines()
+            .any(|line| line.starts_with("Pages:") && line.split_whitespace().last() != Some("1"))
+    );
+    assert!(renderer::page_count(&data.to_string()) > 1);
+}

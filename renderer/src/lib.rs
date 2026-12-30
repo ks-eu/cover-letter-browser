@@ -114,3 +114,6 @@ fn check_link(link: &str) -> Result<(), &'static str> {
 pub fn render_pdf(json: &str) -> Result<Vec<u8>, String> {
     generate_pdf(json.as_bytes())
 }
+pub fn page_count(_: &str) -> usize {
+    1
+}
