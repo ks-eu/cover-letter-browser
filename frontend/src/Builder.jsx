@@ -24,12 +24,15 @@ export default function Builder({profiles, letters, setLetters, active, select})
     select(id)
   }
   return <>
-    <aside>
-      <button className="primary" disabled={!profiles.length} onClick={create}>New letter</button>
+    <aside aria-label="Letter history">
+      <h2>Letter history</h2>
+      <button className="primary plus" disabled={!profiles.length} onClick={create}>New letter</button>
       {!profiles.length && <p>Save a profile to start a letter.</p>}
       {letters.map(l => <button key={l.id} aria-pressed={l.id === active} onClick={() => select(l.id)}>{[l.company,l.role].filter(Boolean).join(' — ') || 'Untitled letter'}</button>)}
     </aside>
+    {!letter && <section className="empty"><h2>Start a letter</h2><p>{profiles.length ? 'Choose New letter to begin.' : 'Create a profile in Profiles first.'}</p></section>}
     {letter && <section key={active}>
+      <h2>Application details</h2>
       <label>Profile
         <select value={custom ? '' : letter.profile.id} onChange={e =>
           update({...letter, profile: profiles.find(p => p.id === e.target.value)})}>

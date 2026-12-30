@@ -21,7 +21,7 @@ export function Fields({ fields, data, update }) {
     const multiline = ['background', 'closing', 'first', 'second', 'third'].includes(key)
     const Control = multiline ? 'textarea' : 'input'
     return <label key={key}>{label}
-      <Control value={data[key] || ''} onChange={e => update({...data, [key]: e.target.value})} />
+      <Control rows={4} placeholder={links.includes(key) ? "Optional · https://" : undefined} value={data[key] || ''} onChange={e => update({...data, [key]: e.target.value})} />
     </label>
   })
 }
@@ -30,7 +30,7 @@ const fields = { label: 'Profile name', ...details }
 
 export function Delete({label, remove}) {
   const [confirming, ask] = useState(false)
-  if (!confirming) return <button type="button" onClick={() => ask(true)}>Delete {label}</button>
+  if (!confirming) return <button className="danger" type="button" onClick={() => ask(true)}>Delete {label}</button>
   return <>
     <button type="button" onClick={remove}>Confirm deletion</button>
     <button type="button" onClick={() => ask(false)}>Cancel</button>
@@ -54,11 +54,14 @@ export default function Profiles({profiles, setProfiles}) {
     edit({})
   }
   return <div className="columns">
-    <aside>
-      <button onClick={() => edit({})}>New profile</button>
-      {profiles.map(p => <button key={p.id} onClick={() => edit(p)}>{p.label}</button>)}
+    <aside aria-label="Saved profiles">
+      <h2>Saved profiles</h2>
+      <button className="primary plus" onClick={() => edit({})}>New profile</button>
+      {profiles.map(p => <button aria-pressed={draft.id === p.id} key={p.id} onClick={() => edit(p)}>{p.label}</button>)}
     </aside>
-    <form onSubmit={save}>
+    <form onSubmit={save} aria-labelledby="profile-heading">
+      <h2 id="profile-heading">{draft.id ? 'Edit profile' : 'New profile'}</h2>
+      <p>Choose a name for this set of details, such as Engineering. Changes apply to future letters.</p>
       <Fields fields={fields} data={draft} update={edit} />
       {error && <p role="alert">{error}</p>}
       <button className="primary">Save profile</button>

@@ -62,6 +62,7 @@ export default function Preview({letter, application}) {
     {error && <p role="alert">{error}</p>}
     {pdf && pdf.letter !== letter && <p role="status">Letter changed. Refresh the preview.</p>}
     {pdf?.letter === letter && pdf.pages > 1 && <p role="alert">This letter spans {pdf.pages} pages. Shorten it to one page before exporting.</p>}
+    {!pdf && <div className="empty"><h3>A4 · One page</h3><p>Fill in your application details, then select Preview.</p></div>}
     {pdf && <iframe title="Cover letter preview" src={pdf.url} />}
   </section>
 }

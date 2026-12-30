@@ -1,3 +1,4 @@
+import './App.css'
 import Builder from './Builder'
 import Profiles from './Profiles'
 import React, { useState, useEffect } from 'react'
@@ -40,7 +41,11 @@ export default function App() {
   }, [initial, profiles, page, letters, active])
   return <>
     <header>
-      <strong>Cover Letter Builder</strong>
+      <strong className="brand">
+        <svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="white" strokeWidth="1.6" strokeLinejoin="round">
+          <path d="M3 5h18v14H3z M3 6l9 7 9-7"/>
+        </svg> Cover Letter Builder
+      </strong>
       <nav aria-label="Workspace">
         {['Profiles', 'Cover Letter Builder'].map(name =>
           <button key={name} aria-pressed={page === name} onClick={() => setPage(name)}>{name}</button>)}
@@ -49,7 +54,7 @@ export default function App() {
     </header>
     <main>
       <h1>{page}</h1>
-      <div hidden={page === "Profiles"}><Builder {...{profiles, letters, setLetters, active, select}} /></div>
+      <div className="workspace" hidden={page === "Profiles"}><Builder {...{profiles, letters, setLetters, active, select}} /></div>
       <div hidden={page !== "Profiles"}><Profiles profiles={profiles} setProfiles={setProfiles} /></div>
     </main>
   </>
