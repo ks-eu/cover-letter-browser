@@ -1,7 +1,9 @@
+import Profiles from './Profiles'
 import React, { useState } from 'react'
 
 export default function App() {
   const [page, setPage] = useState('Profiles')
+  const [profiles, setProfiles] = useState([])
   return <>
     <header>
       <strong>Cover Letter Builder</strong>
@@ -12,6 +14,7 @@ export default function App() {
     </header>
     <main>
       <h1>{page}</h1>
+      <div hidden={page !== "Profiles"}><Profiles profiles={profiles} setProfiles={setProfiles} /></div>
     </main>
   </>
 }

@@ -1,0 +1,53 @@
+import React, { useState } from 'react'
+
+export const details = {
+  name: 'Full name', background: 'Background', closing: 'Closing paragraph',
+  github: 'GitHub', linkedin: 'LinkedIn', portfolio: 'Portfolio',
+}
+const links = ['github', 'linkedin', 'portfolio']
+
+export function validate(data, fields) {
+  for (const [key, label] of Object.entries(fields)) {
+    const value = data[key]?.trim()
+    if (links.includes(key)) {
+      if (value && (!/^https?:\/\/[^/\s]+\S*$/i.test(value) || !URL.canParse(value)))
+        return label + ' requires a full HTTP or HTTPS URL.'
+    } else if (!value) return 'Enter ' + label.toLowerCase() + '.'
+  }
+}
+
+export function Fields({ fields, data, update }) {
+  return Object.entries(fields).map(([key, label]) => {
+    const multiline = ['background', 'closing'].includes(key)
+    const Control = multiline ? 'textarea' : 'input'
+    return <label key={key}>{label}
+      <Control value={data[key] || ''} onChange={e => update({...data, [key]: e.target.value})} />
+    </label>
+  })
+}
+
+const fields = { label: 'Profile name', ...details }
+
+export default function Profiles({profiles, setProfiles}) {
+  const [draft, edit] = useState({})
+  const [error, report] = useState('')
+  function save(e) {
+    e.preventDefault()
+    const problem = validate(draft, fields)
+    if (problem) return report(problem)
+    setProfiles([...profiles, {...draft, id: crypto.randomUUID()}])
+    edit({})
+    report('')
+  }
+  return <div className="columns">
+    <aside>
+      <button onClick={() => edit({})}>New profile</button>
+      {profiles.map(p => <button key={p.id}>{p.label}</button>)}
+    </aside>
+    <form onSubmit={save}>
+      <Fields fields={fields} data={draft} update={edit} />
+      {error && <p role="alert">{error}</p>}
+      <button className="primary">Save profile</button>
+    </form>
+  </div>
+}
