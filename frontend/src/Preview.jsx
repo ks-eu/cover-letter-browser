@@ -2,13 +2,16 @@ import React, { useEffect, useState, useRef, useLayoutEffect } from 'react'
 import { validate, details } from './Profiles'
 import { compose } from './letter'
 
-export default function Preview({letter, application}) {
+export default function Preview({ letter, application }) {
   const [pdf, show] = useState(null)
   const [error, report] = useState('')
   const [pending, wait] = useState(false)
-  useEffect(() => () => {
-    if (pdf) URL.revokeObjectURL(pdf.url)
-  }, [pdf])
+  useEffect(
+    () => () => {
+      if (pdf) URL.revokeObjectURL(pdf.url)
+    },
+    [pdf],
+  )
   const task = useRef(null)
   useLayoutEffect(() => {
     report('')
@@ -20,7 +23,8 @@ export default function Preview({letter, application}) {
   }, [letter])
 
   function run(download) {
-    const problem = validate(letter, application) || validate(letter.profile, details)
+    const problem =
+      validate(letter, application) || validate(letter.profile, details)
     if (problem) return report(problem)
     report('')
     wait(true)
@@ -31,38 +35,71 @@ export default function Preview({letter, application}) {
       report('Could not load PDF renderer.')
     }
     try {
-      worker = new Worker(new URL('./pdf.worker.js', import.meta.url), {type:'module'})
+      worker = new Worker(new URL('./pdf.worker.js', import.meta.url), {
+        type: 'module',
+      })
       task.current = worker
       worker.onerror = fail
-      worker.onmessage = ({data}) => {
-      if (task.current !== worker) return
-      worker.terminate()
-      wait(false)
-      if (data.error) return report(data.error)
-      const url = URL.createObjectURL(new Blob([data.pdf],{type:'application/pdf'}))
-      show({letter, url, pages:data.pages})
-      if (download && data.pages === 1) {
-        const a = document.createElement('a')
-        a.href = url
-        a.download = ('Cover Letter - ' + letter.company.trim() + ' - ' + letter.role.trim())
-          .replace(/[<>:"/\\|?*\x00-\x1f]/g, '-').slice(0,180) + '.pdf'
-        a.click()
+      worker.onmessage = ({ data }) => {
+        if (task.current !== worker) return
+        worker.terminate()
+        wait(false)
+        if (data.error) return report(data.error)
+        const url = URL.createObjectURL(
+          new Blob([data.pdf], { type: 'application/pdf' }),
+        )
+        show({ letter, url, pages: data.pages })
+        if (download && data.pages === 1) {
+          const a = document.createElement('a')
+          a.href = url
+          a.download =
+            (
+              'Cover Letter - ' +
+              letter.company.trim() +
+              ' - ' +
+              letter.role.trim()
+            )
+              .replace(/[<>:"/\\|?*\x00-\x1f]/g, '-')
+              .slice(0, 180) + '.pdf'
+          a.click()
+        }
       }
-    }
       worker.postMessage(JSON.stringify(compose(letter)))
     } catch {
       fail()
     }
   }
-  return <section className="preview">
-    <h2>PDF preview</h2>
-    <button disabled={pending} onClick={() => run(false)}>Preview</button>
-    <button className="primary" disabled={pending || (pdf?.letter === letter && pdf.pages > 1)} onClick={() => run(true)}>Export PDF</button>
-    {pending && <p role="status">Rendering PDF…</p>}
-    {error && <p role="alert">{error}</p>}
-    {pdf && pdf.letter !== letter && <p role="status">Letter changed. Refresh the preview.</p>}
-    {pdf?.letter === letter && pdf.pages > 1 && <p role="alert">This letter spans {pdf.pages} pages. Shorten it to one page before exporting.</p>}
-    {!pdf && <div className="empty"><h3>A4 · One page</h3><p>Fill in your application details, then select Preview.</p></div>}
-    {pdf && <iframe title="Cover letter preview" src={pdf.url} />}
-  </section>
+  return (
+    <section className="preview">
+      <h2>PDF preview</h2>
+      <button disabled={pending} onClick={() => run(false)}>
+        Preview
+      </button>
+      <button
+        className="primary"
+        disabled={pending || (pdf?.letter === letter && pdf.pages > 1)}
+        onClick={() => run(true)}
+      >
+        Export PDF
+      </button>
+      {pending && <p role="status">Rendering PDF…</p>}
+      {error && <p role="alert">{error}</p>}
+      {pdf && pdf.letter !== letter && (
+        <p role="status">Letter changed. Refresh the preview.</p>
+      )}
+      {pdf?.letter === letter && pdf.pages > 1 && (
+        <p role="alert">
+          This letter spans {pdf.pages} pages. Shorten it to one page before
+          exporting.
+        </p>
+      )}
+      {!pdf && (
+        <div className="empty">
+          <h3>A4 · One page</h3>
+          <p>Fill in your application details, then select Preview.</p>
+        </div>
+      )}
+      {pdf && <iframe title="Cover letter preview" src={pdf.url} />}
+    </section>
+  )
 }

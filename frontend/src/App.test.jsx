@@ -7,8 +7,8 @@ afterEach(() => {
   cleanup()
   localStorage.clear()
 })
-const click = name => fireEvent.click(screen.getByRole('button', {name}))
-const heading = name => screen.getByRole('heading', {name})
+const click = (name) => fireEvent.click(screen.getByRole('button', { name }))
+const heading = (name) => screen.getByRole('heading', { name })
 
 test('switch workspaces', () => {
   render(<App />)
@@ -19,8 +19,9 @@ test('switch workspaces', () => {
   heading('Profiles')
 })
 
-const field = name => screen.getByLabelText(name)
-const change = (name, value) => fireEvent.change(field(name), {target: {value}})
+const field = (name) => screen.getByLabelText(name)
+const change = (name, value) =>
+  fireEvent.change(field(name), { target: { value } })
 function profile(label = 'Engineering') {
   change('Profile name', label)
   change('Full name', 'Alex Morgan')
@@ -38,8 +39,8 @@ test('create named profiles with optional web links', () => {
   click('Save profile')
   click('New profile')
   profile('Design')
-  screen.getByRole('button', {name: 'Engineering'})
-  screen.getByRole('button', {name: 'Design'})
+  screen.getByRole('button', { name: 'Engineering' })
+  screen.getByRole('button', { name: 'Design' })
 })
 
 test('edit and delete a profile', () => {
@@ -77,19 +78,19 @@ function builder() {
 test('choose a profile for a new letter', () => {
   builder()
   expect(field('Profile').selectedOptions[0].text).toBe('Engineering')
-  screen.getByRole('button', {name: 'Untitled letter'})
+  screen.getByRole('button', { name: 'Untitled letter' })
 })
 
 function fillLetter() {
   change('Company name', 'Acme')
   change('Role name', 'Engineer')
-  for (const n of [1,2,3]) change('Paragraph ' + n, 'Example ' + n)
+  for (const n of [1, 2, 3]) change('Paragraph ' + n, 'Example ' + n)
 }
 test('type application details', () => {
   builder()
   fillLetter()
   expect(field('Paragraph 3').value).toBe('Example 3')
-  screen.getByRole('button', {name:'Acme — Engineer'})
+  screen.getByRole('button', { name: 'Acme — Engineer' })
 })
 
 test('profile snapshots are independent', () => {
@@ -136,36 +137,45 @@ test('require complete content before preview', () => {
   expect(screen.getByRole('alert').textContent).toMatch(/company/)
 })
 
-import {vi} from 'vitest'
+import { vi } from 'vitest'
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
 
 function renderer(pages) {
-  vi.stubGlobal('Worker', class {
-    postMessage() { this.onmessage({data: {pdf:new Uint8Array(),pages}}) }
-    terminate() {}
-  })
-  vi.spyOn(URL,'createObjectURL').mockReturnValue('blob:example')
-  vi.spyOn(URL,'revokeObjectURL').mockImplementation(() => {})
+  vi.stubGlobal(
+    'Worker',
+    class {
+      postMessage() {
+        this.onmessage({ data: { pdf: new Uint8Array(), pages } })
+      }
+      terminate() {}
+    },
+  )
+  vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:example')
+  vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
 }
 
 test('block overflow then export corrected letter', () => {
   builder()
   fillLetter()
   renderer(2)
-  const download = vi.spyOn(HTMLAnchorElement.prototype,'click').mockImplementation(() => {})
+  const download = vi
+    .spyOn(HTMLAnchorElement.prototype, 'click')
+    .mockImplementation(() => {})
   click('Export PDF')
   expect(download).not.toHaveBeenCalled()
   expect(screen.getByRole('alert').textContent).toContain('2 pages')
-  change('Role name','Design/Dev')
+  change('Role name', 'Design/Dev')
   renderer(1)
   click('Export PDF')
-  expect(download.mock.contexts[0].download).toBe('Cover Letter - Acme - Design-Dev.pdf')
+  expect(download.mock.contexts[0].download).toBe(
+    'Cover Letter - Acme - Design-Dev.pdf',
+  )
 })
 
-test.each(['{','{"profiles":[{}]}'])('preserve corrupt drafts %s', raw => {
+test.each(['{', '{"profiles":[{}]}'])('preserve corrupt drafts %s', (raw) => {
   localStorage.setItem('cover-letter-builder:v1', raw)
   render(<App />)
   expect(screen.getByRole('alert').textContent).toContain('save')
@@ -174,7 +184,9 @@ test.each(['{','{"profiles":[{}]}'])('preserve corrupt drafts %s', raw => {
 })
 
 test('warn about storage failure', () => {
-  vi.spyOn(Storage.prototype,'setItem').mockImplementation(() => { throw Error('quota') })
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw Error('quota')
+  })
   render(<App />)
   expect(screen.getByRole('alert').textContent).toContain('save')
 })
@@ -182,7 +194,14 @@ test('warn about storage failure', () => {
 test('renderer startup failure is recoverable', () => {
   builder()
   fillLetter()
-  vi.stubGlobal('Worker', class { constructor() { throw Error() } })
+  vi.stubGlobal(
+    'Worker',
+    class {
+      constructor() {
+        throw Error()
+      }
+    },
+  )
   click('Preview')
   expect(screen.getByRole('alert').textContent).toContain('renderer')
   expect(screen.getByText('Preview').disabled).toBe(false)
@@ -192,10 +211,13 @@ test('cancel export on edit', () => {
   builder()
   fillLetter()
   const terminate = vi.fn()
-  vi.stubGlobal('Worker', class {
-    postMessage() {}
-    terminate = terminate
-  })
+  vi.stubGlobal(
+    'Worker',
+    class {
+      postMessage() {}
+      terminate = terminate
+    },
+  )
   click('Export PDF')
   change('Company name', 'New')
   expect(terminate).toHaveBeenCalled()
@@ -204,24 +226,27 @@ test('cancel export on edit', () => {
 
 test('name the work areas and mark optional fields', () => {
   render(<App />)
-  screen.getByRole('form',{name:'New profile'})
-  screen.getByRole('complementary',{name:'Saved profiles'})
+  screen.getByRole('form', { name: 'New profile' })
+  screen.getByRole('complementary', { name: 'Saved profiles' })
   expect(field('Portfolio').placeholder).toContain('Optional')
   profile()
   click('Cover Letter Builder')
-  screen.getByRole('complementary',{name:'Letter history'})
+  screen.getByRole('complementary', { name: 'Letter history' })
 })
 
 import { readFileSync } from 'node:fs'
-const css = readFileSync('src/App.css','utf8')
+const css = readFileSync('src/App.css', 'utf8')
 
 test('stack editor and preview on small screens', () => {
   const style = document.createElement('style')
   style.textContent = css
   document.head.append(style)
-  const mobile = Array.from(style.sheet.cssRules).find(rule =>
-    rule.media?.mediaText.includes('max-width') && rule.cssText.includes('.workspace') &&
-    rule.cssText.includes('grid-template-columns: 1fr;'))
+  const mobile = Array.from(style.sheet.cssRules).find(
+    (rule) =>
+      rule.media?.mediaText.includes('max-width') &&
+      rule.cssText.includes('.workspace') &&
+      rule.cssText.includes('grid-template-columns: 1fr;'),
+  )
   style.remove()
   expect(mobile).toBeDefined()
 })
