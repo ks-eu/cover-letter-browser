@@ -117,3 +117,15 @@ test('manage the letter history', () => {
   expect(screen.queryByText('Acme — Engineer')).toBeNull()
   expect(field('Company name').value).toBe('')
 })
+
+test('autosave letters', () => {
+  builder()
+  fillLetter()
+  click('New letter')
+  click('Acme — Engineer')
+  reload()
+  heading('Cover Letter Builder')
+  expect(field('Company name').value).toBe('Acme')
+  click('Untitled letter')
+  expect(field('Company name').value).toBe('')
+})
