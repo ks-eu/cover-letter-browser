@@ -55,3 +55,15 @@ test('edit and delete a profile', () => {
   click('Confirm deletion')
   expect(screen.queryByText('Infrastructure')).toBeNull()
 })
+
+function reload() {
+  cleanup()
+  render(<App />)
+}
+test('restore profiles after reload', () => {
+  render(<App />)
+  profile()
+  reload()
+  click('Engineering')
+  expect(field('Background').value).toBe('I build tools.')
+})
