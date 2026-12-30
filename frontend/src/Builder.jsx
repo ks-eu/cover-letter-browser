@@ -120,7 +120,8 @@ export default function Builder({
         <Preview
           key={'pdf-' + active}
           update={update}
-          fonts={fonts} setFonts={setFonts}
+          fonts={fonts}
+          setFonts={setFonts}
           letter={letter}
           application={application}
         />

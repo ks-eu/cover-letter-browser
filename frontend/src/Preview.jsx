@@ -1,9 +1,15 @@
 import React, { useEffect, useState, useRef, useLayoutEffect } from 'react'
 import { validate, details } from './Profiles'
-import Fonts, {defaultFont} from './Fonts'
+import Fonts, { defaultFont } from './Fonts'
 import { compose } from './letter'
 
-export default function Preview({ letter, application, update, fonts, setFonts }) {
+export default function Preview({
+  letter,
+  application,
+  update,
+  fonts,
+  setFonts,
+}) {
   const family = letter.font || defaultFont
   const face = fonts.get(family)
   const missing = family !== defaultFont && !face
@@ -77,10 +83,13 @@ export default function Preview({ letter, application, update, fonts, setFonts }
           worker.terminate()
           if (task.current !== worker) return
           wait(false)
-          return report('Could not read the font. Reconnect it or choose another font.')
+          return report(
+            'Could not read the font. Reconnect it or choose another font.',
+          )
         }
       }
-      if (task.current === worker) worker.postMessage({json:JSON.stringify(compose(letter)),font})
+      if (task.current === worker)
+        worker.postMessage({ json: JSON.stringify(compose(letter)), font })
     } catch {
       fail()
     }
@@ -88,8 +97,17 @@ export default function Preview({ letter, application, update, fonts, setFonts }
   return (
     <section className="preview">
       <h2>PDF preview</h2>
-      <Fonts family={family} fonts={fonts} setFonts={setFonts} choose={font => update({...letter,font})} />
-      {missing && <p role="status">Saved font unavailable. Reconnect it or choose Liberation Sans.</p>}
+      <Fonts
+        family={family}
+        fonts={fonts}
+        setFonts={setFonts}
+        choose={(font) => update({ ...letter, font })}
+      />
+      {missing && (
+        <p role="status">
+          Saved font unavailable. Reconnect it or choose Liberation Sans.
+        </p>
+      )}
       <label>
         Font size
         <select
