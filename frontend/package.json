@@ -1,0 +1,28 @@
+{
+  "name": "frontend",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run src",
+    "e2e": "npm run build && playwright test",
+    "wasm": "wasm-pack build ../renderer --target web --out-dir ../frontend/src/wasm --release --no-pack",
+    "predev": "npm run wasm",
+    "prebuild": "npm run wasm"
+  },
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "jsdom": "^31.3.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
