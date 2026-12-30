@@ -79,3 +79,15 @@ test('choose a profile for a new letter', () => {
   expect(field('Profile').selectedOptions[0].text).toBe('Engineering')
   screen.getByRole('button', {name: 'Untitled letter'})
 })
+
+function fillLetter() {
+  change('Company name', 'Acme')
+  change('Role name', 'Engineer')
+  for (const n of [1,2,3]) change('Paragraph ' + n, 'Example ' + n)
+}
+test('type application details', () => {
+  builder()
+  fillLetter()
+  expect(field('Paragraph 3').value).toBe('Example 3')
+  screen.getByRole('button', {name:'Acme — Engineer'})
+})
