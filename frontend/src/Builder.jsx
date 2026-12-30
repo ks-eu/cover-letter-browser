@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 
-import { Fields, details } from './Profiles'
+import { Fields, details, Delete } from './Profiles'
 
 const overrides = Object.fromEntries(Object.entries(details).map(([key,label]) =>
   [key, 'Letter ' + label.toLowerCase()]))
@@ -28,7 +28,7 @@ export default function Builder({profiles}) {
     <aside>
       <button className="primary" disabled={!profiles.length} onClick={create}>New letter</button>
       {!profiles.length && <p>Save a profile to start a letter.</p>}
-      {letters.map(l => <button key={l.id}>{[l.company,l.role].filter(Boolean).join(' — ') || 'Untitled letter'}</button>)}
+      {letters.map(l => <button key={l.id} aria-pressed={l.id === active} onClick={() => select(l.id)}>{[l.company,l.role].filter(Boolean).join(' — ') || 'Untitled letter'}</button>)}
     </aside>
     {letter && <section key={active}>
       <label>Profile
@@ -43,6 +43,11 @@ export default function Builder({profiles}) {
         <summary>Personalise this letter</summary>
         <Fields fields={overrides} data={letter.profile} update={profile => update({...letter, profile})} />
       </details>
+      <Delete label="letter" remove={() => {
+        const remaining = letters.filter(l => l.id !== active)
+        setLetters(remaining)
+        select(remaining[0]?.id || null)
+      }} />
     </section>}
   </>
 }
