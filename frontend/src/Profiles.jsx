@@ -18,7 +18,7 @@ export function validate(data, fields) {
 
 export function Fields({ fields, data, update }) {
   return Object.entries(fields).map(([key, label]) => {
-    const multiline = ['background', 'closing'].includes(key)
+    const multiline = ['background', 'closing', 'first', 'second', 'third'].includes(key)
     const Control = multiline ? 'textarea' : 'input'
     return <label key={key}>{label}
       <Control value={data[key] || ''} onChange={e => update({...data, [key]: e.target.value})} />
