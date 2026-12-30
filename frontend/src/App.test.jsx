@@ -41,3 +41,17 @@ test('create named profiles with optional web links', () => {
   screen.getByRole('button', {name: 'Engineering'})
   screen.getByRole('button', {name: 'Design'})
 })
+
+test('edit and delete a profile', () => {
+  render(<App />)
+  profile()
+  click('Engineering')
+  expect(field('Full name').value).toBe('Alex Morgan')
+  change('Profile name', 'Infrastructure')
+  click('Save profile')
+  expect(screen.queryByText('Engineering')).toBeNull()
+  click('Infrastructure')
+  click('Delete profile')
+  click('Confirm deletion')
+  expect(screen.queryByText('Infrastructure')).toBeNull()
+})
