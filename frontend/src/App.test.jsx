@@ -264,3 +264,18 @@ test('finish an incomplete profile copy after reloading the draft', () => {
   click('Preview')
   expect(screen.getByTitle('Cover letter preview').src).toBe('blob:example')
 })
+
+test('remember the font size per letter and send it to the renderer', () => {
+  builder()
+  fillLetter()
+  expect(field('Font size').value).toBe('11')
+  change('Font size', '12.5')
+  reload()
+  expect(field('Font size').value).toBe('12.5')
+  const postMessage = vi.fn()
+  vi.stubGlobal('Worker', class { postMessage = postMessage; terminate() {} })
+  click('Preview')
+  expect(JSON.parse(postMessage.mock.calls[0][0]).size).toBe(12.5)
+  click('New letter')
+  expect(field('Font size').value).toBe('11')
+})

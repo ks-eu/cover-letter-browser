@@ -68,3 +68,17 @@ fn page_limit() {
     );
     assert!(result.pages > 1);
 }
+
+#[test]
+fn font_size_changes_layout() {
+    let mut data: serde_json::Value = serde_json::from_slice(&input(&[])).unwrap();
+    data["paragraphs"][2] = serde_json::Value::String("Many words. ".repeat(130));
+    let render = |size| {
+        let mut letter = data.clone();
+        letter["size"] = serde_json::json!(size);
+        renderer::generate_pdf(&serde_json::to_vec(&letter).unwrap())
+    };
+    assert_eq!(render(9.0).unwrap().pages, 1);
+    assert!(render(18.0).unwrap().pages > 1);
+    assert!(render(0.0).is_err());
+}
