@@ -1,6 +1,6 @@
 use std::sync::LazyLock;
 use typst::diag::{FileError, FileResult};
-use typst::foundations::{Bytes, Datetime, Duration};
+use typst::foundations::{Bytes, Datetime, Dict, Duration, Value};
 use typst::syntax::{FileId, RootedPath, Source, VirtualPath, VirtualRoot};
 use typst::text::{Font, FontBook};
 use typst::utils::LazyHash;
@@ -14,18 +14,6 @@ static TEMPLATE: LazyLock<Source> = LazyLock::new(|| {
     )
 });
 static DATA_ID: LazyLock<FileId> = LazyLock::new(|| file_id("letter.json"));
-static LIBRARY: LazyLock<LazyHash<Library>> = LazyLock::new(|| LazyHash::new(Library::default()));
-static FONTS: LazyLock<FontStore> = LazyLock::new(|| {
-    let mut fonts = FontStore::new();
-    let font = Font::new(
-        Bytes::new(include_bytes!("../fonts/LiberationSans-Regular.ttf").as_slice()),
-        0,
-    )
-    .expect("valid bundled font");
-    fonts.push((font.clone(), font.info().clone()));
-    fonts
-});
-
 #[derive(serde::Deserialize)]
 struct Letter {
     size: Option<f64>,
@@ -34,6 +22,10 @@ struct Letter {
 }
 
 pub fn generate_pdf(input: &[u8]) -> Result<Rendered, String> {
+    render(input, None)
+}
+
+fn render(input: &[u8], font_data: Option<Vec<u8>>) -> Result<Rendered, String> {
     let letter: Letter = serde_json::from_slice(input).map_err(|_| "Invalid letter.")?;
     if letter
         .size
@@ -47,7 +39,22 @@ pub fn generate_pdf(input: &[u8]) -> Result<Rendered, String> {
     for (_, url) in letter.links {
         check_link(&url)?;
     }
+    let mut fonts = FontStore::new();
+    let bundled = Bytes::new(include_bytes!("../fonts/LiberationSans-Regular.ttf").as_slice());
+    let bytes = font_data.map(Bytes::new).unwrap_or_else(|| bundled.clone());
+    let font = Font::new(bytes, 0).ok_or("Could not read font. Choose a TTF or OTF file.")?;
+    let info = font.info().clone();
+    let mut inputs = Dict::new();
+    inputs.insert("font".into(), Value::Str(info.family.clone().into()));
+    let custom = info.family != "Liberation Sans";
+    fonts.push((font, info));
+    if custom {
+        let fallback = Font::new(bundled, 0).expect("valid bundled font");
+        fonts.push((fallback.clone(), fallback.info().clone()));
+    }
     let world = LetterWorld {
+        fonts,
+        library: LazyHash::new(Library::builder().with_inputs(inputs).build()),
         data: Bytes::new(input.to_vec()),
     };
     let document = typst::compile(&world)
@@ -69,16 +76,18 @@ fn file_id(path: &str) -> FileId {
 }
 
 struct LetterWorld {
+    fonts: FontStore,
+    library: LazyHash<Library>,
     data: Bytes,
 }
 
 impl World for LetterWorld {
     fn library(&self) -> &LazyHash<Library> {
-        &LIBRARY
+        &self.library
     }
 
     fn book(&self) -> &LazyHash<FontBook> {
-        FONTS.book()
+        self.fonts.book()
     }
 
     fn main(&self) -> FileId {
@@ -103,7 +112,7 @@ impl World for LetterWorld {
     }
 
     fn font(&self, index: usize) -> Option<Font> {
-        FONTS.font(index)
+        self.fonts.font(index)
     }
 
     fn today(&self, _: Option<Duration>) -> Option<Datetime> {
@@ -122,8 +131,8 @@ fn check_link(link: &str) -> Result<(), &'static str> {
 
 #[cfg(target_arch = "wasm32")]
 #[wasm_bindgen::prelude::wasm_bindgen]
-pub fn render_pdf(json: &str) -> Result<Rendered, String> {
-    generate_pdf(json.as_bytes())
+pub fn render_pdf(json: &str, font: Option<Vec<u8>>) -> Result<Rendered, String> {
+    render(json.as_bytes(), font)
 }
 #[cfg_attr(
     target_arch = "wasm32",

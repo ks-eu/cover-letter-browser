@@ -5,7 +5,7 @@ async function create(page) {
   const click = (name) =>
     page.getByRole('button', { name, exact: true }).click()
   const fill = (name, value) =>
-    page.getByLabel(name, { exact: true }).fill(value)
+    page.getByRole('textbox', { name, exact: true }).fill(value)
   await fill('Profile name', 'Engineering')
   await fill('Full name', 'Alex Morgan')
   await fill('Background', 'I build tools.')

@@ -1,9 +1,14 @@
 import React, { useEffect, useState, useRef, useLayoutEffect } from 'react'
 import { validate, details } from './Profiles'
+import Fonts, {defaultFont} from './Fonts'
 import { compose } from './letter'
 
-export default function Preview({ letter, application, update }) {
+export default function Preview({ letter, application, update, fonts, setFonts }) {
+  const family = letter.font || defaultFont
+  const face = fonts.get(family)
+  const missing = family !== defaultFont && !face
   const [pdf, show] = useState(null)
+  const current = pdf?.letter === letter && pdf.face === face
   const [error, report] = useState('')
   const [pending, wait] = useState(false)
   useEffect(
@@ -20,9 +25,9 @@ export default function Preview({ letter, application, update }) {
       task.current?.terminate()
       task.current = null
     }
-  }, [letter])
+  }, [letter, face])
 
-  function run(download) {
+  async function run(download) {
     const problem =
       validate(letter, application) || validate(letter.profile, details)
     if (problem) return report(problem)
@@ -48,7 +53,7 @@ export default function Preview({ letter, application, update }) {
         const url = URL.createObjectURL(
           new Blob([data.pdf], { type: 'application/pdf' }),
         )
-        show({ letter, url, pages: data.pages })
+        show({ letter, face, url, pages: data.pages })
         if (download && data.pages === 1) {
           const a = document.createElement('a')
           a.href = url
@@ -64,7 +69,18 @@ export default function Preview({ letter, application, update }) {
           a.click()
         }
       }
-      worker.postMessage(JSON.stringify(compose(letter)))
+      let font
+      if (face) {
+        try {
+          font = face instanceof File ? face : await face.blob()
+        } catch {
+          worker.terminate()
+          if (task.current !== worker) return
+          wait(false)
+          return report('Could not read the font. Reconnect it or choose another font.')
+        }
+      }
+      if (task.current === worker) worker.postMessage({json:JSON.stringify(compose(letter)),font})
     } catch {
       fail()
     }
@@ -72,6 +88,8 @@ export default function Preview({ letter, application, update }) {
   return (
     <section className="preview">
       <h2>PDF preview</h2>
+      <Fonts family={family} fonts={fonts} setFonts={setFonts} choose={font => update({...letter,font})} />
+      {missing && <p role="status">Saved font unavailable. Reconnect it or choose Liberation Sans.</p>}
       <label>
         Font size
         <select
@@ -85,22 +103,22 @@ export default function Preview({ letter, application, update }) {
           ))}
         </select>
       </label>
-      <button disabled={pending} onClick={() => run(false)}>
+      <button disabled={missing || pending} onClick={() => run(false)}>
         Preview
       </button>
       <button
         className="primary"
-        disabled={pending || (pdf?.letter === letter && pdf.pages > 1)}
+        disabled={missing || pending || (current && pdf.pages > 1)}
         onClick={() => run(true)}
       >
         Export PDF
       </button>
       {pending && <p role="status">Rendering PDF…</p>}
       {error && <p role="alert">{error}</p>}
-      {pdf && pdf.letter !== letter && (
+      {pdf && !current && (
         <p role="status">Letter changed. Refresh the preview.</p>
       )}
-      {pdf?.letter === letter && pdf.pages > 1 && (
+      {current && pdf.pages > 1 && (
         <p role="alert">
           This letter spans {pdf.pages} pages. Shorten it to one page before
           exporting.

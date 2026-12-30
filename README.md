@@ -4,6 +4,8 @@ Create a named profile with your background, closing paragraph, full name and op
 
 Personalise this letter edits a copy. Changing or deleting the original profile leaves saved letters intact. Choosing another profile replaces the copy. The history and current letter are stored in this browser on this origin. Clearing site data removes them.
 
+Under PDF preview, choose a size from 8 to 18 pt. Use system fonts requests local font access in supported browsers. Open font file accepts a local TTF or OTF file. Font data stays on the device. Each letter remembers its size and font name. After reloading, reconnect the font or select the bundled Liberation Sans.
+
 Preview shows the rendered A4 PDF with one-inch margins. Export PDF checks the current text and blocks downloads over one page. Shorten the letter and retry.
 
 ## Development

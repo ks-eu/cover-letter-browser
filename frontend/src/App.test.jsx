@@ -281,7 +281,7 @@ test('remember the font size per letter and send it to the renderer', () => {
     },
   )
   click('Preview')
-  expect(JSON.parse(postMessage.mock.calls[0][0]).size).toBe(12.5)
+  expect(JSON.parse(postMessage.mock.calls[0][0].json).size).toBe(12.5)
   click('New letter')
   expect(field('Font size').value).toBe('11')
 })

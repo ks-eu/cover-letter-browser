@@ -1,5 +1,5 @@
 import Preview from './Preview'
-import React from 'react'
+import React, { useState } from 'react'
 
 import { Fields, details, Delete } from './Profiles'
 
@@ -25,6 +25,7 @@ export default function Builder({
   active,
   select,
 }) {
+  const [fonts, setFonts] = useState(new Map())
   const letter = letters.find((l) => l.id === active)
   const current = letter && profiles.find((p) => p.id === letter.profile.id)
   const custom =
@@ -119,6 +120,7 @@ export default function Builder({
         <Preview
           key={'pdf-' + active}
           update={update}
+          fonts={fonts} setFonts={setFonts}
           letter={letter}
           application={application}
         />
