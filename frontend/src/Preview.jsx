@@ -29,7 +29,7 @@ export default function Preview({letter, application}) {
       wait(false)
       if (data.error) return report(data.error)
       const url = URL.createObjectURL(new Blob([data.pdf],{type:'application/pdf'}))
-      show({letter, url})
+      show({letter, url, pages:data.pages})
     }
     worker.postMessage(JSON.stringify(compose(letter)))
   }
@@ -39,6 +39,7 @@ export default function Preview({letter, application}) {
     {pending && <p role="status">Rendering PDF…</p>}
     {error && <p role="alert">{error}</p>}
     {pdf && pdf.letter !== letter && <p role="status">Letter changed. Refresh the preview.</p>}
+    {pdf?.letter === letter && pdf.pages > 1 && <p role="alert">This letter spans {pdf.pages} pages. Shorten it to one page before exporting.</p>}
     {pdf && <iframe title="Cover letter preview" src={pdf.url} />}
   </section>
 }

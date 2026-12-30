@@ -22,12 +22,12 @@ fn input(links: &[&str]) -> Vec<u8> {
 
 #[test]
 fn business_letter() {
-    let pdf = renderer::generate_pdf(&input(&[])).unwrap();
-    let info = inspect(&pdf, "pdfinfo", &["-"]);
+    let result = renderer::generate_pdf(&input(&[])).unwrap();
+    let info = inspect(&result.pdf, "pdfinfo", &["-"]);
     assert!(info.contains("(A4)"));
-    let bbox = inspect(&pdf, "pdftotext", &["-bbox", "-", "-"]);
+    let bbox = inspect(&result.pdf, "pdftotext", &["-bbox", "-", "-"]);
     assert!(bbox.contains("xMin=\"72."), "{bbox}");
-    let text = inspect(&pdf, "pdftotext", &["-", "-"]);
+    let text = inspect(&result.pdf, "pdftotext", &["-", "-"]);
     assert_eq!(
         text.split_whitespace().collect::<Vec<_>>().join(" "),
         "Dear Team, #panic() is text One Two Three Thanks. Yours Faithfully, Alex"
@@ -37,12 +37,12 @@ fn business_letter() {
 
 #[test]
 fn links() {
-    let pdf = renderer::generate_pdf(&input(&[
+    let result = renderer::generate_pdf(&input(&[
         "https://github.com/example",
         "https://example.org",
     ]))
     .unwrap();
-    let urls = inspect(&pdf, "pdfinfo", &["-url", "-"]);
+    let urls = inspect(&result.pdf, "pdfinfo", &["-url", "-"]);
     assert!(urls.contains("https://github.com/example"));
     assert!(urls.contains("https://example.org"));
     assert!(renderer::generate_pdf(&input(&["javascript:alert(1)"])).is_err());
@@ -52,11 +52,11 @@ fn links() {
 fn page_limit() {
     let mut data: serde_json::Value = serde_json::from_slice(&input(&[])).unwrap();
     data["paragraphs"][2] = serde_json::Value::String("Lots of words. ".repeat(800));
-    let pdf = renderer::generate_pdf(&serde_json::to_vec(&data).unwrap()).unwrap();
-    let info = inspect(&pdf, "pdfinfo", &["-"]);
+    let result = renderer::generate_pdf(&serde_json::to_vec(&data).unwrap()).unwrap();
+    let info = inspect(&result.pdf, "pdfinfo", &["-"]);
     assert!(
         info.lines()
             .any(|line| line.starts_with("Pages:") && line.split_whitespace().last() != Some("1"))
     );
-    assert!(renderer::page_count(&data.to_string()) > 1);
+    assert!(result.pages > 1);
 }

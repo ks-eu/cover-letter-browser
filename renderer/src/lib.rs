@@ -32,7 +32,7 @@ struct Letter {
     links: Vec<String>,
 }
 
-pub fn generate_pdf(input: &[u8]) -> Result<Vec<u8>, String> {
+pub fn generate_pdf(input: &[u8]) -> Result<Rendered, String> {
     let letter: Letter = serde_json::from_slice(input).map_err(|_| "Invalid letter.")?;
     if letter.paragraphs.iter().any(|s| s.trim().is_empty()) {
         return Err("Complete the letter first.".into());
@@ -46,8 +46,12 @@ pub fn generate_pdf(input: &[u8]) -> Result<Vec<u8>, String> {
     let document = typst::compile(&world)
         .output
         .map_err(|_| "Could not typeset letter.")?;
-    typst_pdf::pdf(&document, &typst_pdf::PdfOptions::default())
-        .map_err(|_| "Could not generate PDF.".into())
+    let pdf = typst_pdf::pdf(&document, &typst_pdf::PdfOptions::default())
+        .map_err(|_| "Could not generate PDF.")?;
+    Ok(Rendered {
+        pdf,
+        pages: document.pages().len(),
+    })
 }
 fn file_id(path: &str) -> FileId {
     RootedPath::new(
@@ -111,9 +115,14 @@ fn check_link(link: &str) -> Result<(), &'static str> {
 
 #[cfg(target_arch = "wasm32")]
 #[wasm_bindgen::prelude::wasm_bindgen]
-pub fn render_pdf(json: &str) -> Result<Vec<u8>, String> {
+pub fn render_pdf(json: &str) -> Result<Rendered, String> {
     generate_pdf(json.as_bytes())
 }
-pub fn page_count(_: &str) -> usize {
-    1
+#[cfg_attr(
+    target_arch = "wasm32",
+    wasm_bindgen::prelude::wasm_bindgen(getter_with_clone)
+)]
+pub struct Rendered {
+    pub pdf: Vec<u8>,
+    pub pages: usize,
 }
