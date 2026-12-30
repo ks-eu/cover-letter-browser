@@ -26,6 +26,6 @@ test('uses the exact template and omits missing links', () => {
       'Thanks.',
       'Yours Faithfully,\nAlex',
     ],
-    links: ['https://example.org'],
+    links: ['https://example.org/'],
   })
 })

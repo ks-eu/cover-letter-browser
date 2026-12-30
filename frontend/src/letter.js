@@ -13,6 +13,7 @@ export function compose({ company, role, first, second, third, profile }) {
     ],
     links: [github, linkedin, portfolio]
       .map((url) => url?.trim())
-      .filter(Boolean),
+      .filter(Boolean)
+      .map(url => new URL(url).href),
   }
 }
