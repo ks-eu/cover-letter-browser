@@ -23,3 +23,12 @@ test('preview a real PDF',async ({page}) => {
   await click('Preview')
   await expect(page.locator('iframe')).toHaveAttribute('src',/^blob:/)
 })
+
+test('mobile workspace fits the viewport',async ({page}) => {
+  await page.setViewportSize({width:375,height:812})
+  await create(page)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+  const preview = await page.locator('.preview').boundingBox()
+  const editor = await page.locator('section').first().boundingBox()
+  expect(preview.y).toBeGreaterThan(editor.y + editor.height)
+})

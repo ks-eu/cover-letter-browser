@@ -211,3 +211,16 @@ test('name the work areas and mark optional fields', () => {
   click('Cover Letter Builder')
   screen.getByRole('complementary',{name:'Letter history'})
 })
+
+import css from './App.css?raw'
+
+test('stack editor and preview on small screens', () => {
+  const style = document.createElement('style')
+  style.textContent = css
+  document.head.append(style)
+  const mobile = Array.from(style.sheet.cssRules).find(rule =>
+    rule.media?.mediaText.includes('max-width') && rule.cssText.includes('.workspace') &&
+    rule.cssText.includes('grid-template-columns: 1fr;'))
+  style.remove()
+  expect(mobile).toBeDefined()
+})
