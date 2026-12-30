@@ -18,3 +18,26 @@ test('switch workspaces', () => {
   click('Profiles')
   heading('Profiles')
 })
+
+const field = name => screen.getByLabelText(name)
+const change = (name, value) => fireEvent.change(field(name), {target: {value}})
+function profile(label = 'Engineering') {
+  change('Profile name', label)
+  change('Full name', 'Alex Morgan')
+  change('Background', 'I build tools.')
+  change('Closing paragraph', 'Thank you.')
+  click('Save profile')
+}
+
+test('create named profiles with optional web links', () => {
+  render(<App />)
+  change('GitHub', 'javascript:alert(1)')
+  profile()
+  expect(screen.getByRole('alert').textContent).toContain('HTTP')
+  change('GitHub', 'https://github.com/example')
+  click('Save profile')
+  click('New profile')
+  profile('Design')
+  screen.getByRole('button', {name: 'Engineering'})
+  screen.getByRole('button', {name: 'Design'})
+})
