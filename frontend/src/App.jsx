@@ -1,9 +1,18 @@
 import Profiles from './Profiles'
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
+
+const key = 'cover-letter-builder:v1'
+function load() {
+  return JSON.parse(localStorage.getItem(key)) || {profiles: []}
+}
 
 export default function App() {
   const [page, setPage] = useState('Profiles')
-  const [profiles, setProfiles] = useState([])
+  const [initial] = useState(load)
+  const [profiles, setProfiles] = useState(initial.profiles)
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify({profiles}))
+  }, [profiles])
   return <>
     <header>
       <strong>Cover Letter Builder</strong>
