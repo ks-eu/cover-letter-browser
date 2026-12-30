@@ -56,3 +56,17 @@ test('restore, shorten and export a saved application', async ({ page }) => {
   expect(text).toContain('A shorter story.')
   expect(text).toContain('Alex Morgan')
 })
+
+test('open a local font and export at a selected size', async ({ page }) => {
+  const { click } = await create(page)
+  await page
+    .locator('input[type=file]')
+    .setInputFiles('../renderer/fonts/LiberationSans-Regular.ttf')
+  await page.getByLabel('Font size').selectOption('12.5')
+  const download = page.waitForEvent('download')
+  await click('Export PDF')
+  const file = await download
+  expect(execFileSync('pdffonts', [await file.path()]).toString()).toContain(
+    'LiberationSans',
+  )
+})

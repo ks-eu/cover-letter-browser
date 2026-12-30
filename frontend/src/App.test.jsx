@@ -285,3 +285,48 @@ test('remember the font size per letter and send it to the renderer', () => {
   click('New letter')
   expect(field('Font size').value).toBe('11')
 })
+
+test('use the regular system face and reconnect it after reload', async () => {
+  const font = new Blob(['example'])
+  const regular = vi.fn(async () => font)
+  vi.stubGlobal('queryLocalFonts', async () => [
+    { family: 'Example', style: 'Bold', blob: vi.fn() },
+    { family: 'Example', style: 'Regular', blob: regular },
+  ])
+  builder()
+  fillLetter()
+  click('Use system fonts')
+  await screen.findByRole('option', { name: 'Example' })
+  change('PDF font', 'Example')
+  const postMessage = vi.fn()
+  vi.stubGlobal(
+    'Worker',
+    class {
+      postMessage = postMessage
+      terminate() {}
+    },
+  )
+  click('Preview')
+  await vi.waitFor(() => expect(postMessage).toHaveBeenCalled())
+  expect(postMessage.mock.calls[0][0].font).toBe(font)
+  reload()
+  expect(field('PDF font').value).toBe('Example')
+  screen.getByText(/Saved font unavailable/)
+  expect(screen.getByText('Export PDF').disabled).toBe(true)
+  change('PDF font', 'Liberation Sans')
+  expect(screen.getByText('Export PDF').disabled).toBe(false)
+})
+
+test('fall back to opening a file when permission is denied', async () => {
+  vi.stubGlobal('queryLocalFonts', async () => {
+    throw Error()
+  })
+  builder()
+  click('Use system fonts')
+  await screen.findByText(/System fonts unavailable/)
+  const file = new File(['example'], 'Demo.ttf')
+  fireEvent.change(document.querySelector('input[type=file]'), {
+    target: { files: [file] },
+  })
+  expect(field('PDF font').value).toContain('Demo.ttf')
+})

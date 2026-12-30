@@ -20,6 +20,11 @@ test('render the application through WebAssembly and inspect the final PDF', asy
     },
   }
   const render = () => render_pdf(JSON.stringify(compose(letter)))
+  assert.throws(
+    () =>
+      render_pdf(JSON.stringify(compose(letter)), new Uint8Array([1, 2, 3])),
+    /font/i,
+  )
   const result = render()
   const input = result.pdf
   assert.equal(result.pages, 1)
