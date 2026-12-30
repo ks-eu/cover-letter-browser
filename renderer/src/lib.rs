@@ -5,6 +5,7 @@ use typst::syntax::{FileId, RootedPath, Source, VirtualPath, VirtualRoot};
 use typst::text::{Font, FontBook};
 use typst::utils::LazyHash;
 use typst::{Library, LibraryExt, World};
+use typst_kit::fonts::FontStore;
 
 static TEMPLATE: LazyLock<Source> = LazyLock::new(|| {
     Source::new(
@@ -94,4 +95,3 @@ impl World for LetterWorld {
         None
     }
 }
-use typst_kit::fonts::FontStore;
