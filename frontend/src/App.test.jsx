@@ -91,3 +91,16 @@ test('type application details', () => {
   expect(field('Paragraph 3').value).toBe('Example 3')
   screen.getByRole('button', {name:'Acme — Engineer'})
 })
+
+test('profile snapshots are independent', () => {
+  builder()
+  change('Letter background', 'Local edit')
+  click('Profiles')
+  click('Engineering')
+  expect(field('Background').value).toBe('I build tools.')
+  click('Delete profile')
+  click('Confirm deletion')
+  click('Cover Letter Builder')
+  expect(field('Letter background').value).toBe('Local edit')
+  expect(field('Profile').selectedOptions[0].text).toContain('Engineering')
+})
