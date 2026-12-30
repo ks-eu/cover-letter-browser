@@ -39,20 +39,20 @@ test('mobile workspace fits the viewport', async ({ page }) => {
   expect(preview.y).toBeGreaterThan(editor.y + editor.height)
 })
 
-import {execFileSync} from 'node:child_process'
-test('restore, shorten and export a saved application', async ({page}) => {
-  const {click,fill} = await create(page)
+import { execFileSync } from 'node:child_process'
+test('restore, shorten and export a saved application', async ({ page }) => {
+  const { click, fill } = await create(page)
   await page.reload()
-  await fill('Paragraph 1','Much longer example. '.repeat(750))
+  await fill('Paragraph 1', 'Much longer example. '.repeat(750))
   await click('Export PDF')
   await expect(page.getByRole('alert')).toContainText('Shorten')
   await expect(page.getByText('Export PDF')).toBeDisabled()
-  await fill('Paragraph 1','A shorter story.')
+  await fill('Paragraph 1', 'A shorter story.')
   const download = page.waitForEvent('download')
   await click('Export PDF')
   const file = await download
   expect(file.suggestedFilename()).toBe('Cover Letter - Acme - Developer.pdf')
-  const text=execFileSync('pdftotext',[await file.path(),'-']).toString()
+  const text = execFileSync('pdftotext', [await file.path(), '-']).toString()
   expect(text).toContain('A shorter story.')
   expect(text).toContain('Alex Morgan')
 })
