@@ -1,0 +1,36 @@
+use std::io::Write;
+use std::process::{Command, Stdio};
+fn inspect(pdf: &[u8], tool: &str, args: &[&str]) -> String {
+    let mut child = Command::new(tool)
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child.stdin.take().unwrap().write_all(pdf).unwrap();
+    let out = child.wait_with_output().unwrap();
+    assert!(out.status.success());
+    String::from_utf8(out.stdout).unwrap()
+}
+
+fn input(links: &[&str]) -> Vec<u8> {
+    serde_json::to_vec(&serde_json::json!({
+        "paragraphs": ["Dear Team,", "#panic() is text", "One", "Two", "Three", "Thanks.", "Yours Faithfully,\nAlex"],
+        "links": links
+    })).unwrap()
+}
+
+#[test]
+fn business_letter() {
+    let pdf = renderer::generate_pdf(&input(&[])).unwrap();
+    let info = inspect(&pdf, "pdfinfo", &["-"]);
+    assert!(info.contains("(A4)"));
+    let bbox = inspect(&pdf, "pdftotext", &["-bbox", "-", "-"]);
+    assert!(bbox.contains("xMin=\"72."), "{bbox}");
+    let text = inspect(&pdf, "pdftotext", &["-", "-"]);
+    assert_eq!(
+        text.split_whitespace().collect::<Vec<_>>().join(" "),
+        "Dear Team, #panic() is text One Two Three Thanks. Yours Faithfully, Alex"
+    );
+    assert!(text.contains("Faithfully,\nAlex"));
+}
