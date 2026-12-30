@@ -28,26 +28,45 @@ export function Fields({ fields, data, update }) {
 
 const fields = { label: 'Profile name', ...details }
 
+export function Delete({label, remove}) {
+  const [confirming, ask] = useState(false)
+  if (!confirming) return <button type="button" onClick={() => ask(true)}>Delete {label}</button>
+  return <>
+    <button type="button" onClick={remove}>Confirm deletion</button>
+    <button type="button" onClick={() => ask(false)}>Cancel</button>
+  </>
+}
+
 export default function Profiles({profiles, setProfiles}) {
-  const [draft, edit] = useState({})
+  const [draft, setDraft] = useState({})
   const [error, report] = useState('')
+  function edit(value) {
+    report('')
+    setDraft(value)
+  }
   function save(e) {
     e.preventDefault()
     const problem = validate(draft, fields)
     if (problem) return report(problem)
-    setProfiles([...profiles, {...draft, id: crypto.randomUUID()}])
+    setProfiles(draft.id
+      ? profiles.map(p => p.id === draft.id ? draft : p)
+      : [...profiles, {...draft, id: crypto.randomUUID()}])
     edit({})
     report('')
   }
   return <div className="columns">
     <aside>
       <button onClick={() => edit({})}>New profile</button>
-      {profiles.map(p => <button key={p.id}>{p.label}</button>)}
+      {profiles.map(p => <button key={p.id} onClick={() => edit(p)}>{p.label}</button>)}
     </aside>
     <form onSubmit={save}>
       <Fields fields={fields} data={draft} update={edit} />
       {error && <p role="alert">{error}</p>}
       <button className="primary">Save profile</button>
+      {draft.id && <Delete label="profile" key={draft.id} remove={() => {
+        setProfiles(profiles.filter(p => p.id !== draft.id))
+        edit({})
+      }} />}
     </form>
   </div>
 }
