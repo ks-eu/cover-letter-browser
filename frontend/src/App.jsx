@@ -1,3 +1,4 @@
+import Builder from './Builder'
 import Profiles from './Profiles'
 import React, { useState, useEffect } from 'react'
 
@@ -23,6 +24,7 @@ export default function App() {
     </header>
     <main>
       <h1>{page}</h1>
+      <div hidden={page === "Profiles"}><Builder profiles={profiles} /></div>
       <div hidden={page !== "Profiles"}><Profiles profiles={profiles} setProfiles={setProfiles} /></div>
     </main>
   </>
