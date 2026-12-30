@@ -67,3 +67,15 @@ test('restore profiles after reload', () => {
   click('Engineering')
   expect(field('Background').value).toBe('I build tools.')
 })
+
+function builder() {
+  render(<App />)
+  profile()
+  click('Cover Letter Builder')
+  click('New letter')
+}
+test('choose a profile for a new letter', () => {
+  builder()
+  expect(field('Profile').selectedOptions[0].text).toBe('Engineering')
+  screen.getByRole('button', {name: 'Untitled letter'})
+})
