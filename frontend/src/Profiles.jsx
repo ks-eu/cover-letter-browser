@@ -52,7 +52,6 @@ export default function Profiles({profiles, setProfiles}) {
       ? profiles.map(p => p.id === draft.id ? draft : p)
       : [...profiles, {...draft, id: crypto.randomUUID()}])
     edit({})
-    report('')
   }
   return <div className="columns">
     <aside>
