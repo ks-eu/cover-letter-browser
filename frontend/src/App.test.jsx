@@ -212,7 +212,8 @@ test('name the work areas and mark optional fields', () => {
   screen.getByRole('complementary',{name:'Letter history'})
 })
 
-import css from './App.css?raw'
+import { readFileSync } from 'node:fs'
+const css = readFileSync('src/App.css','utf8')
 
 test('stack editor and preview on small screens', () => {
   const style = document.createElement('style')
