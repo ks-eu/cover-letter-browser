@@ -7,4 +7,7 @@
   parbreak()
 }
 #show link: underline
-#letter.links.map(url => link(url, url.replace(regex("^https?://(www[.])?"), ""))).join([ | ])
+#letter.links.map(((label, url)) => {
+  label + ": "
+  link(url, url.replace(regex("^https?://(www[.])?"), ""))
+}).join(linebreak())

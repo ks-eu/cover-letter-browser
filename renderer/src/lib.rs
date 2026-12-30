@@ -29,7 +29,7 @@ static FONTS: LazyLock<FontStore> = LazyLock::new(|| {
 #[derive(serde::Deserialize)]
 struct Letter {
     paragraphs: [String; 7],
-    links: Vec<String>,
+    links: Vec<(String, String)>,
 }
 
 pub fn generate_pdf(input: &[u8]) -> Result<Rendered, String> {
@@ -37,7 +37,7 @@ pub fn generate_pdf(input: &[u8]) -> Result<Rendered, String> {
     if letter.paragraphs.iter().any(|s| s.trim().is_empty()) {
         return Err("Complete the letter first.".into());
     }
-    for url in letter.links {
+    for (_, url) in letter.links {
         check_link(&url)?;
     }
     let world = LetterWorld {

@@ -11,9 +11,8 @@ export function compose({ company, role, first, second, third, profile }) {
       closing.trim(),
       'Yours Faithfully,\n' + name.trim(),
     ],
-    links: [github, linkedin, portfolio]
-      .map((url) => url?.trim())
-      .filter(Boolean)
-      .map((url) => new URL(url).href),
+    links: [['Linkedin', linkedin], ['Github', github], ['Portfolio', portfolio]]
+      .filter(([,url]) => url?.trim())
+      .map(([label,url]) => [label,new URL(url.trim()).href]),
   }
 }
