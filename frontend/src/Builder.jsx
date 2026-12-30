@@ -118,6 +118,7 @@ export default function Builder({
       {letter && (
         <Preview
           key={'pdf-' + active}
+          update={update}
           letter={letter}
           application={application}
         />

@@ -1,7 +1,7 @@
-#set page(paper: "a4", margin: 1in)
-#set text(font: "Liberation Sans", size: 11pt, lang: "en")
-#set par(spacing: 11pt, leading: 5pt)
 #let letter = json("letter.json")
+#set page(paper: "a4", margin: 1in)
+#set text(font: "Liberation Sans", size: letter.at("size", default: 11) * 1pt, lang: "en")
+#set par(spacing: 11pt, leading: 5pt)
 #for paragraph in letter.paragraphs {
   paragraph.split("\n").join(linebreak())
   parbreak()

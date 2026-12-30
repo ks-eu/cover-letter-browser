@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef, useLayoutEffect } from 'react'
 import { validate, details } from './Profiles'
 import { compose } from './letter'
 
-export default function Preview({ letter, application }) {
+export default function Preview({ letter, application, update }) {
   const [pdf, show] = useState(null)
   const [error, report] = useState('')
   const [pending, wait] = useState(false)
@@ -72,6 +72,11 @@ export default function Preview({ letter, application }) {
   return (
     <section className="preview">
       <h2>PDF preview</h2>
+      <label>Font size
+        <select value={letter.size ?? "11"} onChange={e => update({...letter, size:e.target.value})}>
+          {Array.from({length:21}, (_,i) => 8+i/2).map(size => <option key={size} value={size}>{size} pt</option>)}
+        </select>
+      </label>
       <button disabled={pending} onClick={() => run(false)}>
         Preview
       </button>

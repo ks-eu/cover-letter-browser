@@ -28,12 +28,19 @@ static FONTS: LazyLock<FontStore> = LazyLock::new(|| {
 
 #[derive(serde::Deserialize)]
 struct Letter {
+    size: Option<f64>,
     paragraphs: [String; 7],
     links: Vec<(String, String)>,
 }
 
 pub fn generate_pdf(input: &[u8]) -> Result<Rendered, String> {
     let letter: Letter = serde_json::from_slice(input).map_err(|_| "Invalid letter.")?;
+    if letter
+        .size
+        .is_some_and(|size| !(8.0..=18.0).contains(&size))
+    {
+        return Err("Choose a size from 8 to 18 pt.".into());
+    }
     if letter.paragraphs.iter().any(|s| s.trim().is_empty()) {
         return Err("Complete the letter first.".into());
     }

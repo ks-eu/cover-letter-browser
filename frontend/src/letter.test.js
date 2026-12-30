@@ -17,6 +17,7 @@ const letter = {
 
 test('uses the exact template and omits missing links', () => {
   expect(compose(letter)).toEqual({
+    size: 11,
     paragraphs: [
       'Dear A&B Hiring Team,',
       'I am writing to apply for the Dev at A&B. My experience.',
