@@ -129,3 +129,9 @@ test('autosave letters', () => {
   click('Untitled letter')
   expect(field('Company name').value).toBe('')
 })
+
+test('require complete content before preview', () => {
+  builder()
+  click('Preview')
+  expect(screen.getByRole('alert').textContent).toMatch(/company/)
+})
