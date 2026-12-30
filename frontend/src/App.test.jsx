@@ -201,3 +201,13 @@ test('cancel export on edit', () => {
   expect(terminate).toHaveBeenCalled()
   expect(screen.getByText('Preview').disabled).toBe(false)
 })
+
+test('name the work areas and mark optional fields', () => {
+  render(<App />)
+  screen.getByRole('form',{name:'New profile'})
+  screen.getByRole('complementary',{name:'Saved profiles'})
+  expect(field('Portfolio').placeholder).toContain('Optional')
+  profile()
+  click('Cover Letter Builder')
+  screen.getByRole('complementary',{name:'Letter history'})
+})
