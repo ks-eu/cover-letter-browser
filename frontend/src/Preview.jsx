@@ -1,0 +1,44 @@
+import React, { useEffect, useState } from 'react'
+import { validate, details } from './Profiles'
+import { compose } from './letter'
+
+export default function Preview({letter, application}) {
+  const [pdf, show] = useState(null)
+  const [error, report] = useState('')
+  const [pending, wait] = useState(false)
+  useEffect(() => () => {
+    if (pdf) URL.revokeObjectURL(pdf.url)
+  }, [pdf])
+  useEffect(() => {
+    report('')
+  }, [letter])
+
+  function run() {
+    const problem = validate(letter, application) || validate(letter.profile, details)
+    if (problem) return report(problem)
+    report('')
+    wait(true)
+    const worker = new Worker(new URL('./pdf.worker.js', import.meta.url), {type:'module'})
+    worker.onerror = () => {
+      worker.terminate()
+      wait(false)
+      report('Could not load PDF renderer.')
+    }
+    worker.onmessage = ({data}) => {
+      worker.terminate()
+      wait(false)
+      if (data.error) return report(data.error)
+      const url = URL.createObjectURL(new Blob([data.pdf],{type:'application/pdf'}))
+      show({letter, url})
+    }
+    worker.postMessage(JSON.stringify(compose(letter)))
+  }
+  return <section className="preview">
+    <h2>PDF preview</h2>
+    <button disabled={pending} onClick={run}>Preview</button>
+    {pending && <p role="status">Rendering PDF…</p>}
+    {error && <p role="alert">{error}</p>}
+    {pdf && pdf.letter !== letter && <p role="status">Letter changed. Refresh the preview.</p>}
+    {pdf && <iframe title="Cover letter preview" src={pdf.url} />}
+  </section>
+}

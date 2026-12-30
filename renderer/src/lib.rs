@@ -108,3 +108,9 @@ fn check_link(link: &str) -> Result<(), &'static str> {
     }
     Ok(())
 }
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen::prelude::wasm_bindgen]
+pub fn render_pdf(json: &str) -> Result<Vec<u8>, String> {
+    generate_pdf(json.as_bytes())
+}

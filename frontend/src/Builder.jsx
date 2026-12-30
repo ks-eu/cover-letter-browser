@@ -1,3 +1,4 @@
+import Preview from './Preview'
 import React from 'react'
 
 import { Fields, details, Delete } from './Profiles'
@@ -47,5 +48,6 @@ export default function Builder({profiles, letters, setLetters, active, select})
         select(remaining[0]?.id || null)
       }} />
     </section>}
+    {letter && <Preview key={"pdf-"+active} letter={letter} application={application} />}
   </>
 }
