@@ -135,3 +135,32 @@ test('require complete content before preview', () => {
   click('Preview')
   expect(screen.getByRole('alert').textContent).toMatch(/company/)
 })
+
+import {vi} from 'vitest'
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+function renderer(pages) {
+  vi.stubGlobal('Worker', class {
+    postMessage() { this.onmessage({data: {pdf:new Uint8Array(),pages}}) }
+    terminate() {}
+  })
+  vi.spyOn(URL,'createObjectURL').mockReturnValue('blob:example')
+  vi.spyOn(URL,'revokeObjectURL').mockImplementation(() => {})
+}
+
+test('block overflow then export corrected letter', () => {
+  builder()
+  fillLetter()
+  renderer(2)
+  const download = vi.spyOn(HTMLAnchorElement.prototype,'click').mockImplementation(() => {})
+  click('Export PDF')
+  expect(download).not.toHaveBeenCalled()
+  expect(screen.getByRole('alert').textContent).toContain('2 pages')
+  change('Role name','Design/Dev')
+  renderer(1)
+  click('Export PDF')
+  expect(download.mock.contexts[0].download).toBe('Cover Letter - Acme - Design-Dev.pdf')
+})
