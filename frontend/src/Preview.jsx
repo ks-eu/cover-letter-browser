@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useRef, useLayoutEffect } from 'react'
 import { validate, details } from './Profiles'
 import { compose } from './letter'
 
@@ -9,8 +9,14 @@ export default function Preview({letter, application}) {
   useEffect(() => () => {
     if (pdf) URL.revokeObjectURL(pdf.url)
   }, [pdf])
-  useEffect(() => {
+  const task = useRef(null)
+  useLayoutEffect(() => {
     report('')
+    wait(false)
+    return () => {
+      task.current?.terminate()
+      task.current = null
+    }
   }, [letter])
 
   function run(download) {
@@ -18,13 +24,18 @@ export default function Preview({letter, application}) {
     if (problem) return report(problem)
     report('')
     wait(true)
-    const worker = new Worker(new URL('./pdf.worker.js', import.meta.url), {type:'module'})
-    worker.onerror = () => {
-      worker.terminate()
+    let worker
+    const fail = () => {
+      worker?.terminate()
       wait(false)
       report('Could not load PDF renderer.')
     }
-    worker.onmessage = ({data}) => {
+    try {
+      worker = new Worker(new URL('./pdf.worker.js', import.meta.url), {type:'module'})
+      task.current = worker
+      worker.onerror = fail
+      worker.onmessage = ({data}) => {
+      if (task.current !== worker) return
       worker.terminate()
       wait(false)
       if (data.error) return report(data.error)
@@ -38,7 +49,10 @@ export default function Preview({letter, application}) {
         a.click()
       }
     }
-    worker.postMessage(JSON.stringify(compose(letter)))
+      worker.postMessage(JSON.stringify(compose(letter)))
+    } catch {
+      fail()
+    }
   }
   return <section className="preview">
     <h2>PDF preview</h2>
