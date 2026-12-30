@@ -250,3 +250,17 @@ test('stack editor and preview on small screens', () => {
   style.remove()
   expect(mobile).toBeDefined()
 })
+
+test('finish an incomplete profile copy after reloading the draft', () => {
+  builder()
+  fillLetter()
+  change('Letter closing paragraph', '')
+  reload()
+  heading('Cover Letter Builder')
+  click('Export PDF')
+  expect(screen.getByRole('alert').textContent).toContain('closing paragraph')
+  change('Letter closing paragraph', 'Thanks again.')
+  renderer(1)
+  click('Preview')
+  expect(screen.getByTitle('Cover letter preview').src).toBe('blob:example')
+})
