@@ -13,7 +13,7 @@ fn inspect(pdf: &[u8], tool: &str, args: &[&str]) -> String {
     String::from_utf8(out.stdout).unwrap()
 }
 
-fn input(links: &[&str]) -> Vec<u8> {
+fn input(links: &[(&str, &str)]) -> Vec<u8> {
     serde_json::to_vec(&serde_json::json!({
         "paragraphs": ["Dear Team,", "#panic() is text", "One", "Two", "Three", "Thanks.", "Yours Faithfully,\nAlex"],
         "links": links
@@ -38,14 +38,22 @@ fn business_letter() {
 #[test]
 fn links() {
     let result = renderer::generate_pdf(&input(&[
-        "https://github.com/example",
-        "https://example.org",
+        ("Linkedin", "https://linkedin.com/in/example"),
+        ("Github", "https://github.com/example"),
+        ("Portfolio", "https://example.org"),
     ]))
     .unwrap();
+    let text = inspect(&result.pdf, "pdftotext", &["-", "-"]);
+    assert!(
+        text.contains(
+            "Linkedin: linkedin.com/in/example\nGithub: github.com/example\nPortfolio: example.org"
+        ),
+        "{text}"
+    );
     let urls = inspect(&result.pdf, "pdfinfo", &["-url", "-"]);
     assert!(urls.contains("https://github.com/example"));
     assert!(urls.contains("https://example.org"));
-    assert!(renderer::generate_pdf(&input(&["javascript:alert(1)"])).is_err());
+    assert!(renderer::generate_pdf(&input(&[("Github", "javascript:alert(1)")])).is_err());
 }
 
 #[test]

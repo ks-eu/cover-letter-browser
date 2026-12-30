@@ -25,7 +25,10 @@ test('render the application through WebAssembly and inspect the final PDF', asy
   assert.equal(result.pages, 1)
   result.free()
   assert.equal(Buffer.from(input).subarray(0, 4).toString(), '%PDF')
-  assert.equal(compose(letter).links[0], 'https://example.org/r%C3%A9sum%C3%A9')
+  assert.equal(
+    compose(letter).links[0][1],
+    'https://example.org/r%C3%A9sum%C3%A9',
+  )
   letter.first = 'Many more words. '.repeat(900)
   const overflow = render()
   assert.ok(overflow.pages > 1)

@@ -26,6 +26,19 @@ test('uses the exact template and omits missing links', () => {
       'Thanks.',
       'Yours Faithfully,\nAlex',
     ],
-    links: ['https://example.org/'],
+    links: [['Portfolio', 'https://example.org/']],
   })
+})
+
+test('label and order the closing links', () => {
+  const profile = {
+    ...letter.profile,
+    github: 'https://github.com/alex',
+    linkedin: 'https://linkedin.com/in/alex',
+  }
+  expect(compose({ ...letter, profile }).links).toEqual([
+    ['Linkedin', profile.linkedin],
+    ['Github', profile.github],
+    ['Portfolio', 'https://example.org/'],
+  ])
 })
