@@ -34,3 +34,16 @@ fn business_letter() {
     );
     assert!(text.contains("Faithfully,\nAlex"));
 }
+
+#[test]
+fn links() {
+    let pdf = renderer::generate_pdf(&input(&[
+        "https://github.com/example",
+        "https://example.org",
+    ]))
+    .unwrap();
+    let urls = inspect(&pdf, "pdfinfo", &["-url", "-"]);
+    assert!(urls.contains("https://github.com/example"));
+    assert!(urls.contains("https://example.org"));
+    assert!(renderer::generate_pdf(&input(&["javascript:alert(1)"])).is_err());
+}
