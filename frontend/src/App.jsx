@@ -8,12 +8,14 @@ function load() {
 }
 
 export default function App() {
-  const [page, setPage] = useState('Profiles')
   const [initial] = useState(load)
+  const [page, setPage] = useState(initial.page || 'Profiles')
+  const [letters, setLetters] = useState(initial.letters || [])
+  const [active, select] = useState(initial.active || null)
   const [profiles, setProfiles] = useState(initial.profiles)
   useEffect(() => {
-    localStorage.setItem(key, JSON.stringify({profiles}))
-  }, [profiles])
+    localStorage.setItem(key, JSON.stringify({profiles, page, letters, active}))
+  }, [profiles, page, letters, active])
   return <>
     <header>
       <strong>Cover Letter Builder</strong>
@@ -24,7 +26,7 @@ export default function App() {
     </header>
     <main>
       <h1>{page}</h1>
-      <div hidden={page === "Profiles"}><Builder profiles={profiles} /></div>
+      <div hidden={page === "Profiles"}><Builder {...{profiles, letters, setLetters, active, select}} /></div>
       <div hidden={page !== "Profiles"}><Profiles profiles={profiles} setProfiles={setProfiles} /></div>
     </main>
   </>

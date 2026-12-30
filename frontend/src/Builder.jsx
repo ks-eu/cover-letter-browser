@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React from 'react'
 
 import { Fields, details, Delete } from './Profiles'
 
@@ -10,9 +10,7 @@ export const application = {
   first: 'Paragraph 1', second: 'Paragraph 2', third: 'Paragraph 3'
 }
 
-export default function Builder({profiles}) {
-  const [letters, setLetters] = useState([])
-  const [active, select] = useState(null)
+export default function Builder({profiles, letters, setLetters, active, select}) {
   const letter = letters.find(l => l.id === active)
   const current = letter && profiles.find(p => p.id === letter.profile.id)
   const custom = letter && JSON.stringify(current) !== JSON.stringify(letter.profile)
