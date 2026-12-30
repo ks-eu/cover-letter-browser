@@ -1,6 +1,9 @@
 import React, { useState } from 'react'
 
-import { Fields } from './Profiles'
+import { Fields, details } from './Profiles'
+
+const overrides = Object.fromEntries(Object.entries(details).map(([key,label]) =>
+  [key, 'Letter ' + label.toLowerCase()]))
 
 export const application = {
   company: 'Company name', role: 'Role name',
@@ -11,6 +14,8 @@ export default function Builder({profiles}) {
   const [letters, setLetters] = useState([])
   const [active, select] = useState(null)
   const letter = letters.find(l => l.id === active)
+  const current = letter && profiles.find(p => p.id === letter.profile.id)
+  const custom = letter && JSON.stringify(current) !== JSON.stringify(letter.profile)
   function update(data) {
     setLetters(letters.map(l => l.id === active ? data : l))
   }
@@ -27,12 +32,17 @@ export default function Builder({profiles}) {
     </aside>
     {letter && <section key={active}>
       <label>Profile
-        <select value={letter.profile.id} onChange={e =>
+        <select value={custom ? '' : letter.profile.id} onChange={e =>
           update({...letter, profile: profiles.find(p => p.id === e.target.value)})}>
+          {custom && <option value="" disabled>{letter.profile.label} (saved copy)</option>}
           {profiles.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
         </select>
       </label>
       <Fields fields={application} data={letter} update={update} />
+      <details>
+        <summary>Personalise this letter</summary>
+        <Fields fields={overrides} data={letter.profile} update={profile => update({...letter, profile})} />
+      </details>
     </section>}
   </>
 }
